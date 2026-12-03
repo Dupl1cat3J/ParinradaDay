@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Charmonman:wght@400;700&family=Great+Vibes&family=Niramit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:#f4a6bd; --deep:#d9568a; --ink:#7a2e4d;
+    --script:'Great Vibes','Charmonman',cursive;
+    --body:'Niramit','Sarabun',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; }
+  body {
+    font-family:var(--body); color:var(--ink);
+    background:radial-gradient(circle at 50% 30%, #fff4f8 0%, #fde0ea 55%, #f8c3d6 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    user-select:none; -webkit-user-select:none; touch-action:manipulation;
+  }
+  h1 { margin:0; font-family:var(--script); font-weight:400; font-size:clamp(48px,10vw,92px); line-height:1; color:var(--deep); text-align:center; text-shadow:0 2px 0 #fff; }
+  .name { font-family:'Charmonman','Great Vibes',cursive; font-weight:700; font-size:clamp(28px,5.5vw,50px); margin:2px 0 0; text-align:center; color:#b8396d; }
+  #stage { width:min(88vw, 60vh, 540px); margin-top:8px; cursor:pointer; }
+  svg { width:100%; height:auto; display:block; overflow:visible; }
+  #hint { min-height:1.6em; margin:6px 12px 0; font-size:clamp(16px,2.8vw,24px); text-align:center; }
+  .row { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; justify-content:center; }
+  button.pill { font:inherit; font-size:clamp(15px,2.4vw,19px); border:0; border-radius:999px; padding:9px 18px; background:#fff; color:var(--deep); box-shadow:0 3px 10px rgba(217,86,138,.25); cursor:pointer; }
+  button.pill:active { transform:scale(.96); }
+  .flame { opacity:0; transition:opacity .35s; transform-box:fill-box; transform-origin:50% 100%; animation:flick .18s infinite alternate; }
+  .lit .flame { opacity:1; }
+  @keyframes flick { from{transform:scale(1,1) rotate(-3deg);} to{transform:scale(.92,1.08) rotate(3deg);} }
+  .smoke { opacity:0; }
+  .smoking .smoke { animation:smoke 2.2s ease-out forwards; }
+  @keyframes smoke { 0%{opacity:.7; transform:translateY(0);} 100%{opacity:0; transform:translateY(-40px);} }
+  #card { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(122,46,77,.25); z-index:20; }
+  #card.show { display:flex; animation:fade .5s; }
+  @keyframes fade { from{opacity:0;} to{opacity:1;} }
+  .paper { background:#fffafc; border-radius:28px; padding:28px 30px; max-width:520px; text-align:center; box-shadow:0 18px 50px rgba(217,86,138,.35); border:3px solid #fbd0de; }
+  .paper h2 { margin:0 0 10px; font-family:var(--script); font-weight:400; color:var(--deep); font-size:clamp(44px,8vw,68px); line-height:1.05; }
+  .paper p { margin:8px 0; font-size:clamp(20px,3.2vw,27px); line-height:1.6; }
+  .paper .en { font-weight:600; }
+  .conf { position:fixed; top:-20px; width:10px; height:14px; z-index:30; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  #cursor { position:fixed; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:rgba(217,86,138,.55); border:3px solid #fff; pointer-events:none; display:none; z-index:15; }
+  #cam { position:fixed; right:12px; bottom:12px; width:120px; border-radius:14px; transform:scaleX(-1); display:none; z-index:12; box-shadow:0 3px 10px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+
+<h1>Happy Birthday</h1>
+<div class="name" id="nameEl">ปริญรดา</div>
+
+<div id="stage">
+<svg id="cakeSvg" viewBox="0 0 400 430" aria-label="เค้กวันเกิดสีชมพูประดับดอกไม้และริบบิ้น">
+  <defs>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f39bb8"/><stop offset=".3" stop-color="#fbc3d4"/><stop offset=".7" stop-color="#f8b3c9"/><stop offset="1" stop-color="#ee8fb0"/>
+    </linearGradient>
+    <linearGradient id="topG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fcd9e4"/><stop offset="1" stop-color="#fbc9d9"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff6d9"/>
+      <stop offset=".25" stop-color="#fbd2e0"/>
+      <stop offset="1" stop-color="#e86a9b"/>
+    </linearGradient>
+    <radialGradient id="flameG" cx=".5" cy=".7" r=".6">
+      <stop offset="0" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffc24d"/><stop offset="1" stop-color="#ff8a3d"/>
+    </radialGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#b0577a" flood-opacity=".28"/></filter>
+  </defs>
+
+  <!-- plate -->
+  <ellipse cx="200" cy="356" rx="165" ry="50" fill="#f6b9cc"/>
+  <ellipse cx="200" cy="350" rx="155" ry="45" fill="#fff"/>
+  <ellipse cx="200" cy="350" rx="140" ry="39" fill="none" stroke="#fbd5e1" stroke-width="2"/>
+
+  <!-- cake body -->
+  <g filter="url(#soft)">
+    <path d="M90 200 L90 340 A110 38 0 0 0 310 340 L310 200 Z" fill="url(#side)"/>
+    <ellipse cx="200" cy="200" rx="110" ry="38" fill="url(#topG)"/>
+  </g>
+  <g id="rimBack"></g>
+  <g id="bottomRosettes"></g>
+  <g id="rimFront"></g>
+
+  <!-- pearl swags -->
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 8.5">
+    <path d="M128 252 Q164 290 200 264"/>
+    <path d="M200 264 Q236 290 272 252"/>
+    <path d="M100 232 Q108 244 128 252"/>
+    <path d="M300 232 Q292 244 272 252"/>
+  </g>
+  <g fill="none" stroke="#f08fb0" stroke-width="3" stroke-linecap="round" opacity=".9">
+    <path d="M128 250 Q164 278 200 262"/>
+    <path d="M200 262 Q236 278 272 250"/>
+  </g>
+
+  <!-- bows -->
+  <g id="bow1" transform="translate(128 250) scale(.85)"></g>
+  <g id="bow2" transform="translate(200 262) scale(1)"></g>
+  <g id="bow3" transform="translate(272 250) scale(.85)"></g>
+
+  <!-- hearts on top -->
+  <g id="hearts"></g>
+
+  <!-- candles -->
+  <g id="candles" transform="translate(0 12)">
+    <g class="candle">
+      <rect x="211" y="150" width="8" height="42" rx="3" fill="#fff"/>
+      <rect x="211" y="158" width="8" height="5" fill="#f4a6bd"/><rect x="211" y="170" width="8" height="5" fill="#f4a6bd"/><rect x="211" y="182" width="8" height="5" fill="#f4a6bd"/>
+      <rect x="214" y="144" width="2" height="8" fill="#5b3a3a"/>
+      <circle class="wick" cx="215" cy="138" r="2" fill="none"/>
+      <circle class="smoke" cx="215" cy="132" r="6" fill="#c9c0c4"/>
+      <circle class="flame" cx="215" cy="130" r="20" fill="url(#glow)"/>
+      <path class="flame" d="M215 112 C225 124 225 140 215 142 C205 140 205 124 215 112Z" fill="url(#flameG)"/>
+    </g>
+    <g class="candle">
+      <rect x="241" y="150" width="8" height="42" rx="3" fill="#fff"/>
+      <rect x="241" y="158" width="8" height="5" fill="#f4a6bd"/><rect x="241" y="170" width="8" height="5" fill="#f4a6bd"/><rect x="241" y="182" width="8" height="5" fill="#f4a6bd"/>
+      <rect x="244" y="144" width="2" height="8" fill="#5b3a3a"/>
+      <circle class="wick" cx="245" cy="138" r="2" fill="none"/>
+      <circle class="smoke" cx="245" cy="132" r="6" fill="#c9c0c4"/>
+      <circle class="flame" cx="245" cy="130" r="20" fill="url(#glow)"/>
+      <path class="flame" d="M245 112 C255 124 255 140 245 142 C235 140 235 124 245 112Z" fill="url(#flameG)"/>
+    </g>
+    <g class="candle">
+      <rect x="271" y="150" width="8" height="42" rx="3" fill="#fff"/>
+      <rect x="271" y="158" width="8" height="5" fill="#f4a6bd"/><rect x="271" y="170" width="8" height="5" fill="#f4a6bd"/><rect x="271" y="182" width="8" height="5" fill="#f4a6bd"/>
+      <rect x="274" y="144" width="2" height="8" fill="#5b3a3a"/>
+      <circle class="wick" cx="275" cy="138" r="2" fill="none"/>
+      <circle class="smoke" cx="275" cy="132" r="6" fill="#c9c0c4"/>
+      <circle class="flame" cx="275" cy="130" r="20" fill="url(#glow)"/>
+      <path class="flame" d="M275 112 C285 124 285 140 275 142 C265 140 265 124 275 112Z" fill="url(#flameG)"/>
+    </g>
+  </g>
+
+  <!-- flowers -->
+  <g id="leaves"></g>
+  <g id="lily1" transform="translate(138 198) scale(.62) rotate(-14)"></g>
+  <g id="roses"></g>
+  <g id="lily2" transform="translate(322 352) scale(.78) rotate(18)"></g>
+  <g id="breath"></g>
+</svg>
+</div>
+
+<div id="hint">แตะที่เค้กเพื่อจุดเทียน</div>
+<div class="row">
+  <button class="pill" id="camBtn">🖐 ใช้กล้องยกมือจุดเทียน</button>
+  <button class="pill" id="blowBtn" style="display:none">💨 เป่าเทียน (แตะ)</button>
+</div>
+
+<div id="cursor"></div>
+<video id="cam" playsinline muted></video>
+
+<div id="card">
+  <div class="paper">
+    <h2 id="cardTitle">Happy Birthday</h2>
+    <p>CHAPTER 22<br>ขอให้ทุกความตั้งใจไม่สูญเปล่า<br>ได้กินของอร่อยทุกวัน</p>
+    <p class="en">Happy Birthday, I will be here for u kub</p>
+    <div class="row"><button class="pill" id="again">🎂 เล่นอีกครั้ง</button></div>
+  </div>
+</div>
+
+<script>
+(function(){ 
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // name from ?name=
+  const params = new URLSearchParams(location.search);
+  const nm = (params.get('name') || 'ปริญรดา').slice(0, 40);
+  $('nameEl').textContent = nm;
+  document.title = 'Happy Birthday ' + nm;
+
+  // ---------- piped rosette border ----------
+  function rosette(g, x, y, r, fill) {
+    el('circle', { cx: x, cy: y, r: r, fill: fill, stroke: '#f0a2bc', 'stroke-width': 1.4 }, g);
+    el('path', { d: `M${x-r*.45} ${y} a${r*.45} ${r*.45} 0 1 1 ${r*.45} ${r*.45} a${r*.8} ${r*.8} 0 1 1 ${-r*.9} ${-r*.8}`, fill: 'none', stroke: '#e48aab', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, g);
+  }
+  // top rim: back half first, front half afterwards
+  const N = 26;
+  for (let i = 0; i < N; i++) {
+    const t = (i / N) * Math.PI * 2;
+    const x = 200 + 110 * Math.cos(t), y = 200 + 38 * Math.sin(t);
+    const g = Math.sin(t) < 0 ? $('rimBack') : $('rimFront');
+    rosette(g, x, y, 9.5, i % 2 ? '#fff1e6' : '#fde7ee');
+  }
+  // bottom border, front half
+  for (let i = 0; i <= 15; i++) {
+    const t = (i / 15) * Math.PI;
+    const x = 200 + 110 * Math.cos(t), y = 340 + 38 * Math.sin(t);
+    rosette($('bottomRosettes'), x, y, 8.5, i % 2 ? '#fff1e6' : '#fde7ee');
+  }
+
+  // ---------- bows ----------
+  function bow(g) {
+    const fill = '#f27ea6', stroke = '#d9568a';
+    el('path', { d: 'M0 0 L-14 38 L-5 33 L0 42 Z', fill: fill, stroke: stroke, 'stroke-width': 1 }, g);
+    el('path', { d: 'M0 0 L14 38 L5 33 L0 42 Z', fill: fill, stroke: stroke, 'stroke-width': 1 }, g);
+    el('path', { d: 'M0 0 C-12 -22 -42 -22 -40 -2 C-38 18 -12 14 0 0Z', fill: fill, stroke: stroke, 'stroke-width': 1.2 }, g);
+    el('path', { d: 'M0 0 C12 -22 42 -22 40 -2 C38 18 12 14 0 0Z', fill: fill, stroke: stroke, 'stroke-width': 1.2 }, g);
+    el('path', { d: 'M-8 -2 C-18 -10 -28 -10 -30 -2', fill: 'none', stroke: '#fbb5cc', 'stroke-width': 1.5 }, g);
+    el('path', { d: 'M8 -2 C18 -10 28 -10 30 -2', fill: 'none', stroke: '#fbb5cc', 'stroke-width': 1.5 }, g);
+    el('ellipse', { cx: 0, cy: 0, rx: 7, ry: 6, fill: '#e8648f', stroke: stroke, 'stroke-width': 1 }, g);
+  }
+  bow($('bow1')); bow($('bow2')); bow($('bow3'));
+
+  // ---------- little hearts on top ----------
+  const hs = $('hearts');
+  [[232,222,1],[262,216,.9],[205,226,.8],[160,216,.8],[290,200,.8]].forEach(([x,y,s]) => {
+    el('path', { d: 'M0 4 C-8 -3 -8 -10 -3 -10 C0 -10 0 -7 0 -6 C0 -7 0 -10 3 -10 C8 -10 8 -3 0 4Z', fill: '#e8648f', transform: `translate(${x} ${y}) scale(${s})` }, hs);
+  });
+
+  // ---------- lily ----------
+  function lily(g) {
+    const lens = [86, 80, 86, 80, 86, 80];
+    for (let i = 0; i < 6; i++) {
+      const L = lens[i], W = 17;
+      const a = i * 60 + (i % 2 ? 8 : -4);
+      const p = el('g', { transform: `rotate(${a})` }, g);
+      el('path', { d: `M0 0 C${-W} ${-L*.28} ${-W-2} ${-L*.68} 0 ${-L} C${W+2} ${-L*.68} ${W} ${-L*.28} 0 0Z`, fill: 'url(#petal)', stroke: '#f09ab9', 'stroke-width': .8 }, p);
+      el('path', { d: `M0 -6 Q0 ${-L*.5} 0 ${-L*.82}`, stroke: '#fff2c9', 'stroke-width': 2, fill: 'none', opacity: .7 }, p);
+      for (let k = 0; k < 6; k++) {
+        el('circle', { cx: (k % 2 ? 4 : -4) + (k * 0.4), cy: -12 - k * 7, r: 1.3, fill: '#c93f78', opacity: .75 }, p);
+      }
+    }
+    el('circle', { cx: 0, cy: 0, r: 7, fill: '#f6efb1' }, g);
+    [[-30,-48],[-12,-58],[6,-62],[24,-52],[34,-38],[-3,-44]].forEach(([x,y]) => {
+      el('path', { d: `M0 0 Q${x*.5} ${y*.3} ${x} ${y}`, stroke: '#f3b7cd', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap':'round' }, g);
+      el('ellipse', { cx: x, cy: y, rx: 3.4, ry: 5.8, fill: '#9b4a3a', transform: `rotate(${Math.atan2(x, -y) * 180/Math.PI} ${x} ${y})` }, g);
+    });
+  }
+  lily($('lily1')); lily($('lily2'));
+
+  // ---------- roses ----------
+  function rose(g, x, y, s) {
+    const r = el('g', { transform: `translate(${x} ${y}) scale(${s})` }, g);
+    el('circle', { r: 18, fill: '#ee6f9c', stroke: '#d84a82', 'stroke-width': 1.2 }, r);
+    el('circle', { r: 13, fill: '#f58fb2', stroke: '#d84a82', 'stroke-width': 1 }, r);
+    el('circle', { r: 8, fill: '#f9a9c4', stroke: '#d84a82', 'stroke-width': 1 }, r);
+    el('path', { d: 'M-3 0 a3 3 0 1 1 3 3 a6 6 0 1 1 -7 -6 a10 10 0 1 1 13 7', fill: 'none', stroke: '#c93f78', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, r);
+  }
+  rose($('roses'), 96, 214, .85);
+  rose($('roses'), 160, 226, .7);
+  rose($('roses'), 300, 376, .62);
+
+  // ---------- leaves + baby's breath ----------
+  const lv = $('leaves');
+  [[92,200,-70],[118,184,-30],[104,232,-120],[176,214,60],[150,236,150],[304,362,40],[318,334,-10],[340,372,100]].forEach(([x,y,r]) => {
+    el('path', { d: 'M0 0 C-10 -14 -9 -34 0 -50 C9 -34 10 -14 0 0Z', fill: '#8fc08a', stroke: '#6fa56b', 'stroke-width': 1, transform: `translate(${x} ${y}) rotate(${r}) scale(.7)` }, lv);
+  });
+  const br = $('breath');
+  [[84,190],[92,180],[100,172],[112,168],[78,204],[184,206],[190,216],[330,318],[338,326],[346,344],[286,372],[280,384]].forEach(([x,y]) => {
+    el('circle', { cx: x, cy: y, r: 2.6, fill: '#fff', stroke: '#f3c4d3', 'stroke-width': .6 }, br);
+  });
+
+  // ---------- state ----------
+  const svg = $('cakeSvg'), hint = $('hint'), blowBtn = $('blowBtn');
+  let state = 'idle'; // idle -> lit -> out
+  let micCtx = null, micStream = null, micRaf = 0, loudSince = 0;
+
+  function setHint(t) { hint.textContent = t; }
+
+  function light() {
+    if (state !== 'idle') return;
+    state = 'lit';
+    svg.classList.remove('smoking');
+    svg.classList.add('lit');
+    blowBtn.style.display = '';
+    setHint('เป่าที่ไมค์ได้เลย (หรือกดปุ่มเป่าเทียน)');
+    startMic();
+  }
+
+  function blowOut() {
+    if (state !== 'lit') return;
+    state = 'out';
+    svg.classList.remove('lit');
+    svg.classList.add('smoking');
+    blowBtn.style.display = 'none';
+    stopMic();
+    setHint('🎉');
+    confetti();
+    setTimeout(() => $('card').classList.add('show'), 900);
+  }
+
+  function reset() {
+    $('card').classList.remove('show');
+    svg.classList.remove('lit', 'smoking');
+    state = 'idle';
+    setHint('แตะที่เค้กเพื่อจุดเทียน');
+  }
+
+  // ---------- microphone blow detection ----------
+  async function startMic() {
+    if (micCtx) return;
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const AC = window.AudioContext || window.webkitAudioContext;
+      micCtx = new AC();
+      if (micCtx.state === 'suspended') await micCtx.resume();
+      const src = micCtx.createMediaStreamSource(micStream);
+      const an = micCtx.createAnalyser(); an.fftSize = 1024;
+      src.connect(an);
+      const buf = new Float32Array(an.fftSize);
+      loudSince = 0;
+      const tick = () => {
+        an.getFloatTimeDomainData(buf);
+        let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+        const rms = Math.sqrt(s / buf.length);
+        const now = performance.now();
+        if (rms > 0.07) { if (!loudSince) loudSince = now; if (now - loudSince > 250) { blowOut(); return; } }
+        else loudSince = 0;
+        micRaf = requestAnimationFrame(tick);
+      };
+      micRaf = requestAnimationFrame(tick);
+    } catch (e) {
+      setHint('ไม่ได้อนุญาตไมค์ ไม่เป็นไร กดปุ่ม "เป่าเทียน" ได้เลย');
+    }
+  }
+  function stopMic() {
+    cancelAnimationFrame(micRaf);
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    if (micCtx) micCtx.close();
+    micStream = null; micCtx = null; loudSince = 0;
+  }
+
+  // ---------- confetti ----------
+  function confetti() {
+    const c = ['#f4a6bd', '#e86a9b', '#ffd1e0', '#fff', '#ffd98a', '#c9a7ff'];
+    for (let i = 0; i < 90; i++) {
+      const d = document.createElement('div');
+      d.className = 'conf';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.background = c[(Math.random() * c.length) | 0];
+      d.style.animationDuration = (2.2 + Math.random() * 2.4) + 's';
+      d.style.animationDelay = (Math.random() * 0.6) + 's';
+      d.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 5500);
+    }
+  }
+
+  // ---------- events ----------
+  $('stage').addEventListener('click', () => { if (state === 'idle') light(); });
+  blowBtn.addEventListener('click', blowOut);
+  $('again').addEventListener('click', reset);
+
+  // ---------- camera + hand tracking (optional) ----------
+  let camOn = false;
+  $('camBtn').addEventListener('click', async () => {
+    if (camOn) return;
+    const btn = $('camBtn');
+    btn.textContent = 'กำลังโหลด...';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 480, height: 360 } });
+      const v = $('cam'); v.srcObject = stream; await v.play(); v.style.display = 'block';
+      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      const landmarker = await vision.HandLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' },
+        runningMode: 'VIDEO', numHands: 1
+      });
+      camOn = true; btn.textContent = 'กล้องเปิดอยู่';
+      if (state === 'idle') setHint('ยกมือขึ้นแล้วเอานิ้วชี้ไปแตะเทียนบนหน้าจอ');
+      const cur = $('cursor'); cur.style.display = 'block';
+      let last = -1;
+      const loop = () => {
+        if (v.currentTime !== last) {
+          last = v.currentTime;
+          const r = landmarker.detectForVideo(v, performance.now());
+          if (r.landmarks && r.landmarks[0]) {
+            const tip = r.landmarks[0][8];
+            const x = (1 - tip.x) * innerWidth, y = tip.y * innerHeight;
+            cur.style.left = x + 'px'; cur.style.top = y + 'px'; cur.style.opacity = 1;
+            if (state === 'idle') {
+              document.querySelectorAll('.wick').forEach(w => {
+                const b = w.getBoundingClientRect();
+                const dx = x - (b.left + b.width / 2), dy = y - (b.top + b.height / 2);
+                if (Math.hypot(dx, dy) < Math.max(60, b.width * 8)) light();
+              });
+            }
+          } else cur.style.opacity = 0;
+        }
+        requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) {
+      btn.textContent = 'ใช้กล้องยกมือจุดเทียน';
+      setHint('เปิดกล้องไม่ได้ ไม่เป็นไร แตะที่เค้กเพื่อจุดเทียนได้เลย');
+      $('cam').style.display = 'none';
+    }
+  });
+})();
+</script>
+</body>
+</html>
