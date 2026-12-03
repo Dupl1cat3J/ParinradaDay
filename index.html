@@ -179,9 +179,9 @@
 <div id="card">
   <div class="paper">
     <h2 id="cardTitle">Happy Birthday</h2>
-    <p>ขอให้ทุกความตั้งใจไม่สูญเปล่า<br>ได้กินของอร่อยทุกวัน</p>
-    <p class="en">Happy Birthday, I will be here for u kub</p>
-    <div class="row"><button class="pill" id="again">🎂 เล่นอีกครั้ง</button></div>
+    <p>CHAPTER 22!<br>ขอให้ทุกความตั้งใจไม่สูญเปล่า<br>ได้กินของอร่อยทุกวัน</p>
+    <p class="en">Happy Birthday, I always be here for u kub</p>
+    <div class="row"><button class="pill" id="again">เล่นอีกครั้ง</button></div>
   </div>
 </div>
 
@@ -292,7 +292,7 @@
     svg.classList.remove('smoking');
     svg.classList.add('lit');
     blowBtn.style.display = '';
-    setHint('เป่าที่ไมค์ได้เลย 💨 (หรือกดปุ่มเป่าเทียน)');
+    setHint('เป่าที่ไมค์ได้เลย (หรือกดปุ่มเป่าเทียน)');
     startMic();
   }
 
@@ -385,7 +385,7 @@
         baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' },
         runningMode: 'VIDEO', numHands: 1
       });
-      camOn = true; btn.textContent = '🖐 กล้องเปิดอยู่';
+      camOn = true; btn.textContent = 'กล้องเปิดอยู่';
       if (state === 'idle') setHint('ยกมือขึ้นแล้วเอานิ้วชี้ไปแตะเทียนบนหน้าจอ');
       const cur = $('cursor'); cur.style.display = 'block';
       let last = -1;
