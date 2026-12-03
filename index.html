@@ -44,7 +44,8 @@
   .paper .en { font-weight:600; }
   .conf { position:fixed; top:-20px; width:10px; height:14px; z-index:30; pointer-events:none; animation:fall linear forwards; }
   @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
-  #cursor { position:fixed; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:rgba(217,86,138,.55); border:3px solid #fff; pointer-events:none; display:none; z-index:15; }
+  #cursor { position:fixed; width:64px; height:64px; margin:-32px 0 0 -32px; pointer-events:none; display:none; z-index:15; filter:drop-shadow(0 3px 5px rgba(217,86,138,.4)); transition:left .05s linear, top .05s linear; }
+  #cursor svg { width:100%; height:100%; }
   #cam { position:fixed; right:12px; bottom:12px; width:120px; border-radius:14px; transform:scaleX(-1); display:none; z-index:12; box-shadow:0 3px 10px rgba(0,0,0,.2); }
 </style>
 </head>
@@ -153,23 +154,39 @@
 <div id="hint">แตะที่เค้กเพื่อจุดเทียน</div>
 <div class="row">
   <button class="pill" id="camBtn">ใช้กล้องยกมือจุดเทียน</button>
-  <button class="pill" id="blowBtn" style="display:none">💨 เป่าเทียน (แตะ)</button>
+  <button class="pill" id="blowBtn" style="display:none">เป่าเทียน (แตะ)</button>
 </div>
 
-<div id="cursor"></div>
+<div id="cursor">
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M8 28 L9 5 L27 17 Z" fill="#f6b3c8" stroke="#d9568a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M56 28 L55 5 L37 17 Z" fill="#f6b3c8" stroke="#d9568a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M13 22 L13.5 11 L21 17 Z" fill="#fff" opacity=".8"/>
+    <path d="M51 22 L50.5 11 L43 17 Z" fill="#fff" opacity=".8"/>
+    <ellipse cx="32" cy="37" rx="26" ry="22" fill="#ffe8ef" stroke="#d9568a" stroke-width="3"/>
+    <ellipse cx="22" cy="35" rx="2.8" ry="4" fill="#7a2e4d"/>
+    <ellipse cx="42" cy="35" rx="2.8" ry="4" fill="#7a2e4d"/>
+    <circle cx="23" cy="33.5" r="1" fill="#fff"/><circle cx="43" cy="33.5" r="1" fill="#fff"/>
+    <ellipse cx="15" cy="44" rx="5" ry="3.2" fill="#f9a9c4" opacity=".7"/>
+    <ellipse cx="49" cy="44" rx="5" ry="3.2" fill="#f9a9c4" opacity=".7"/>
+    <path d="M29 42 h6 l-3 3.4 z" fill="#e8648f"/>
+    <path d="M32 45.4 q-3.5 4.5 -7.5 1.5 M32 45.4 q3.5 4.5 7.5 1.5" fill="none" stroke="#7a2e4d" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M6 40 L16 42 M6 47 L16 46 M58 40 L48 42 M58 47 L48 46" stroke="#d9568a" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+</div>
 <video id="cam" playsinline muted></video>
 
 <div id="card">
   <div class="paper">
     <h2 id="cardTitle">Happy Birthday</h2>
-    <p>CHAPTER 22<br>ขอให้ทุกความตั้งใจไม่สูญเปล่า<br>ได้กินของอร่อยทุกวัน</p>
+    <p>ขอให้ทุกความตั้งใจไม่สูญเปล่า<br>ได้กินของอร่อยทุกวัน</p>
     <p class="en">Happy Birthday, I will be here for u kub</p>
-    <div class="row"><button class="pill" id="again">เล่นอีกครั้ง</button></div>
+    <div class="row"><button class="pill" id="again">🎂 เล่นอีกครั้ง</button></div>
   </div>
 </div>
 
 <script>
-(function(){ 
+(function(){
   const NS = 'http://www.w3.org/2000/svg';
   const $ = id => document.getElementById(id);
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -275,7 +292,7 @@
     svg.classList.remove('smoking');
     svg.classList.add('lit');
     blowBtn.style.display = '';
-    setHint('เป่าที่ไมค์ได้เลย (หรือกดปุ่มเป่าเทียน)');
+    setHint('เป่าที่ไมค์ได้เลย 💨 (หรือกดปุ่มเป่าเทียน)');
     startMic();
   }
 
@@ -286,7 +303,7 @@
     svg.classList.add('smoking');
     blowBtn.style.display = 'none';
     stopMic();
-    setHint('CHAPTER 22!');
+    setHint('🎉');
     confetti();
     setTimeout(() => $('card').classList.add('show'), 900);
   }
@@ -368,7 +385,7 @@
         baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' },
         runningMode: 'VIDEO', numHands: 1
       });
-      camOn = true; btn.textContent = 'กล้องเปิดอยู่';
+      camOn = true; btn.textContent = '🖐 กล้องเปิดอยู่';
       if (state === 'idle') setHint('ยกมือขึ้นแล้วเอานิ้วชี้ไปแตะเทียนบนหน้าจอ');
       const cur = $('cursor'); cur.style.display = 'block';
       let last = -1;
