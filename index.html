@@ -206,7 +206,6 @@
 <div id="hint">แตะที่เค้กเพื่อจุดเทียน</div>
 <div class="row">
   <button class="pill" id="camBtn">ใช้กล้องยกมือจุดเทียน</button>
-  <button class="pill" id="blowBtn" style="display:none">เป่าเทียน (แตะ)</button>
 </div>
 
 <div id="cursor">
@@ -329,9 +328,8 @@
   });
 
   // ---------- state ----------
-  const svg = $('cakeSvg'), hint = $('hint'), blowBtn = $('blowBtn');
+  const svg = $('cakeSvg'), hint = $('hint');
   let state = 'idle'; // idle -> lit -> out
-  let micCtx = null, micStream = null, micRaf = 0, loudSince = 0;
 
   function setHint(t) { hint.textContent = t; }
 
@@ -340,9 +338,7 @@
     state = 'lit';
     svg.classList.remove('smoking');
     svg.classList.add('lit');
-    blowBtn.style.display = '';
-    setHint('เป่าที่ไมค์ได้เลย (หรือกดปุ่มเป่าเทียน)');
-    startMic();
+    setHint('แตะอีกครั้งเพื่อเป่าเทียน');
   }
 
   function blowOut() {
@@ -350,8 +346,6 @@
     state = 'out';
     svg.classList.remove('lit');
     svg.classList.add('smoking');
-    blowBtn.style.display = 'none';
-    stopMic();
     setHint('Parinrada Day !');
     confetti();
     setTimeout(() => $('card').classList.add('show'), 900);
@@ -362,40 +356,6 @@
     svg.classList.remove('lit', 'smoking');
     state = 'idle';
     setHint('แตะที่เค้กเพื่อจุดเทียน');
-  }
-
-  // ---------- microphone blow detection ----------
-  async function startMic() {
-    if (micCtx) return;
-    try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const AC = window.AudioContext || window.webkitAudioContext;
-      micCtx = new AC();
-      if (micCtx.state === 'suspended') await micCtx.resume();
-      const src = micCtx.createMediaStreamSource(micStream);
-      const an = micCtx.createAnalyser(); an.fftSize = 1024;
-      src.connect(an);
-      const buf = new Float32Array(an.fftSize);
-      loudSince = 0;
-      const tick = () => {
-        an.getFloatTimeDomainData(buf);
-        let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-        const rms = Math.sqrt(s / buf.length);
-        const now = performance.now();
-        if (rms > 0.07) { if (!loudSince) loudSince = now; if (now - loudSince > 250) { blowOut(); return; } }
-        else loudSince = 0;
-        micRaf = requestAnimationFrame(tick);
-      };
-      micRaf = requestAnimationFrame(tick);
-    } catch (e) {
-      setHint('ไม่ได้อนุญาตไมค์ ไม่เป็นไร กดปุ่ม "เป่าเทียน" ได้เลย');
-    }
-  }
-  function stopMic() {
-    cancelAnimationFrame(micRaf);
-    if (micStream) micStream.getTracks().forEach(t => t.stop());
-    if (micCtx) micCtx.close();
-    micStream = null; micCtx = null; loudSince = 0;
   }
 
   // ---------- confetti ----------
@@ -415,8 +375,10 @@
   }
 
   // ---------- events ----------
-  $('stage').addEventListener('click', () => { if (state === 'idle') light(); });
-  blowBtn.addEventListener('click', blowOut);
+  $('stage').addEventListener('click', () => {
+    if (state === 'idle') light();
+    else if (state === 'lit') blowOut();
+  });
   $('again').addEventListener('click', reset);
 
   // ---------- camera + hand tracking (optional) ----------
